@@ -1,5 +1,5 @@
-import { language, setLanguage, watch, tr } from './i18n.js'
-import { runtime, book, title, check, scenePath } from './runtime.js'
+import { language, notificationText, setLanguage, systemName, watch, tr } from './i18n.js'
+import { runtime, book, title, check, scenePath, localizeSampleLog } from './runtime.js'
 import { proc, live, find, flat, kernelPath, DT } from './machine.js'
 import { assemble, size, copy } from './vm.js'
 import { id, btn as B, h, icon, val, target, kind, fileAttr } from './art.js'
@@ -54,9 +54,11 @@ function initialize(data) {
   frames.clear()
   host.replaceChildren()
   drag = clips = null
+  const requested = new URLSearchParams(location.search).get('lang')
+  const fallback = data?.settings?.lang ?? (window.desktop ? 'zh' : 'en')
+  setLanguage(['zh', 'en'].includes(requested) ? requested : fallback)
   m = runtime({ event, dirty, notify: toast }, data)
   r = m.root
-  setLanguage(r.settings.lang ?? (window.desktop ? 'zh' : 'en'))
   render()
 }
 const api = (s, w) => ({
@@ -124,7 +126,7 @@ function makeDesk(s, container) {
         ) + B('widgets-toggle', icon('widgets'), 'title="小组件"')) +
     '<span class="identity"></span>' +
     B('notifications-toggle', icon('notifications'), 'title="通知中心"') +
-    '</div></div><div class="popup"></div><div class="snack"></div><div class="dialog"></div>'
+    '</div></div><div class="popup"></div><div class="snack" translate="no"></div><div class="dialog"></div>'
   container.append(el)
   const q = (k) => el.querySelector('.' + k)
   const o = {
@@ -247,7 +249,9 @@ function renderDesk(s, parent) {
         weekday: 'long',
       }) +
       '</span><small>' +
-      h(s.name) +
+      '<bdi translate="no">' +
+      h(systemName(s)) +
+      '</bdi>' +
       '　/　' +
       s.id +
       (s === r && !window.desktop ? '　网页预览' : '') +
@@ -270,12 +274,13 @@ function renderDesk(s, parent) {
   )
   stamp(o.running, s)
   if (s.menu === 'start') {
-    if (o.popup.mode !== 'start') {
+    if (o.popup.mode !== 'start' || o.popup.lang !== lang) {
+      o.popup.lang = lang
       o.popup.innerHTML =
         '<div class="startList" ' +
         id('start-menu') +
-        '><h3>' +
-        h(s.name) +
+        '><h3 translate="no">' +
+        h(systemName(s)) +
         '　·　' +
         s.id +
         '</h3><input placeholder="搜索应用" aria-label="搜索应用"><div>' +
@@ -301,14 +306,16 @@ function renderDesk(s, parent) {
     stamp(o.popup, s)
   } else if (o.popup.mode) o.popup.replaceChildren()
   o.popup.mode = s.menu
-  same(o.toast, s.toast?.until > s.time ? h(s.toast.text) : '')
+  same(o.toast, s.toast?.until > s.time ? h(notificationText(s.toast.text)) : '')
   if (s.dialog) {
     const a = s.dialog
     if (
       same(
         o.modal,
         '<section><h3>' +
-          h(a.title) +
+          (a.action?.action === 'overwrite'
+            ? '已存在 <span translate="no">' + h(a.title) + '</span>，覆盖文件？'
+            : h(a.title)) +
           '</h3>' +
           (a.value != null ? '<input aria-label="名称" value="' + h(a.value) + '">' : '') +
           '<div>' +
@@ -338,11 +345,12 @@ function renderDesk(s, parent) {
       src = w.sourceSystemId && find(r, w.sourceSystemId)
     same(
       v.label,
-      h(
-        child
-          ? child.name + '　' + (child.error ? '内核错误' : child.paused ? '暂停' : '● 运行中')
-          : w.title + (w.data.dirty ? ' ●' : ''),
-      ),
+      child
+        ? '<span translate="no">' +
+            h(child.name) +
+            '</span>　' +
+            (child.error ? '内核错误' : child.paused ? '暂停' : '● 运行中')
+        : h(w.title + (w.data.dirty ? ' ●' : '')),
     )
     if (child) {
       if (v.buttons.querySelector(':focus') == null) same(v.buttons, sysButtons(child))
@@ -377,7 +385,9 @@ function renderDesk(s, parent) {
     if (w.projecting) {
       const a = []
       for (let t = m.parent(s); t; t = m.parent(t))
-        a.push(B('project-target', '↗　' + h(t.name) + '　/　' + t.id, target(t.id)))
+        a.push(
+          B('project-target', '↗　' + h(systemName(t)) + '　/　' + t.id, target(t.id) + ' translate="no"'),
+        )
       same(v.targets, a.join('') + B('cancel-project', '取消'))
       stamp(v.targets, s, w)
     } else same(v.targets, '')
@@ -435,7 +445,7 @@ function paste(s, w, files, overwrite = false) {
   for (const { path, text, cut } of files) {
     const dest = w.path + '/' + path.split('/').pop()
     if (!overwrite && Object.hasOwn(s.files, dest)) {
-      confirmAction(s, '已存在 ' + dest + '，覆盖文件？', { action: 'overwrite', wid: w.id, files })
+      confirmAction(s, dest, { action: 'overwrite', wid: w.id, files })
       return
     }
     if (text === null) {
@@ -470,7 +480,7 @@ function fileEvent(s, w, e) {
       s,
       a === 'rename' ? '重命名' : '输入名称',
       { action: 'create', wid: w.id, type: a, path: p },
-      a === 'rename' ? p.split('/').pop() : a === 'new-folder' ? '新目录' : '新文件.td',
+      a === 'rename' ? p.split('/').pop() : tr(a === 'new-folder' ? '新目录' : '新文件.td'),
     )
   } else if (a === 'paste')
     paste(
@@ -531,6 +541,16 @@ function event(s, w, e) {
     if (a === 'language-toggle') {
       r.settings.lang = language() === 'zh' ? 'en' : 'zh'
       setLanguage(r.settings.lang)
+      for (const desk of flat(r)) {
+        if (!localizeSampleLog(desk) || !desk.parentId) continue
+        for (const win of desk.windows)
+          if (win.appId === 'files') m.send(desk, win.pid, { action: 'refresh' })
+      }
+      const url = new URL(location.href)
+      if (url.searchParams.has('lang') && !window.desktop) {
+        url.searchParams.set('lang', r.settings.lang)
+        history.replaceState(null, '', url)
+      }
       dirty()
       persist()
     }
@@ -626,8 +646,7 @@ function event(s, w, e) {
       w.snap = null
     }
     if (a === 'window-close') {
-      if (w.child)
-        confirmAction(s, '停止 ' + w.child + ' 和全部后代？', { action: 'stop', target: w.child })
+      if (w.child) confirmAction(s, '停止 ' + w.child + ' 和全部后代？', { action: 'stop', target: w.child })
       else if (w.appId === 'editor' && d.dirty)
         confirmAction(s, '放弃未保存的修改？', { action: 'discard', wid: w.id })
       else if (w.appId !== 'spreadsheet' || beforeClose(w)) m.dismiss(s, w)
@@ -638,7 +657,7 @@ function event(s, w, e) {
       d[a === 'editor-text' ? 'text' : 'filename'] = e.value
       d.dirty = true
     }
-    if (a === 'editor-new') m.open(s, 'editor', '/Documents/未命名-' + s.wid + '.td')
+    if (a === 'editor-new') m.open(s, 'editor', '/Documents/' + tr('未命名') + '-' + s.wid + '.td')
     if (a === 'editor-save') m.save(s, e.filename, e.text, w)
     if (a === 'editor-run') {
       if (s.files[e.filename] !== e.text) return m.notify(s, '请先保存程序')
@@ -675,7 +694,10 @@ function event(s, w, e) {
       else m.finish(s, q)
     }
     if (a === 'quiet') s.dnd = !s.dnd
-    if (a === 'rename-system') s.name = e.value || s.id
+    if (a === 'rename-system' && e.value !== systemName(s)) {
+      s.name = e.value || s.id
+      s.settings.customName = true
+    }
     if (a === 'settings-wallpaper') s.settings.wall = +e.key
     if (a === 'settings-accent') s.settings.accent = e.key
     if (a === 'settings-scale') s.settings.scale = +e.key
@@ -917,10 +939,7 @@ document.addEventListener('wheel', (e) => {
     'orbit',
     {
       value: {
-        zoom: Math.max(
-          0.35,
-          Math.min(3, (w.data.frame || w.data).camera.zoom * Math.exp(e.deltaY * 0.001)),
-        ),
+        zoom: Math.max(0.35, Math.min(3, (w.data.frame || w.data).camera.zoom * Math.exp(e.deltaY * 0.001))),
       },
     },
     true,

@@ -21,7 +21,7 @@ const sections = [
   [
     'p',
     '1. 在根文件管理器打开 /Demo/sample.sheet，选 E2，输入 =SUM(D2:D4) 并回车。结果为 312。拖选区域，Ctrl+C 复制计算结果，Ctrl+V 粘贴，Ctrl+Z / Ctrl+Y 撤销或重做，Ctrl+S 保存。单表范围为 A1:Z100。公式支持四则运算、括号、单元格和 SUM 区域求和。#DIV/0!、#REF! 和 #CYCLE! 分别表示除零、无效引用和循环依赖。',
-    '1. Open /Demo/sample.sheet in the root file manager. Enter =SUM(D2:D4) in E2 and press Enter. Expect 312. Drag to select cells. Ctrl+C copies calculated values, Ctrl+V pastes, Ctrl+Z / Ctrl+Y undo and redo, and Ctrl+S saves. A sheet spans A1:Z100. Formulas support arithmetic, parentheses, cell references and SUM over a range. #DIV/0!, #REF! and #CYCLE! flag division by zero, invalid references and cycles.',
+    '1. Open /Demo/sample-en.sheet in the root file manager. Enter =SUM(D2:D4) in E2 and press Enter. Expect 312. Drag to select cells. Ctrl+C copies calculated values, Ctrl+V pastes, Ctrl+Z / Ctrl+Y undo and redo, and Ctrl+S saves. A sheet spans A1:Z100. Formulas support arithmetic, parentheses, cell references and SUM over a range. #DIV/0!, #REF! and #CYCLE! flag division by zero, invalid references and cycles.',
   ],
   [
     'p',

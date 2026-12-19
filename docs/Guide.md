@@ -8,7 +8,7 @@ Settings control name, wallpaper, accent and scale. Root widgets include a calen
 
 ## Connect a level-three chart
 
-1. Open /Demo/sample.sheet in the root file manager. Enter =SUM(D2:D4) in E2 and press Enter. Expect 312. Drag to select cells. Ctrl+C copies calculated values, Ctrl+V pastes, Ctrl+Z / Ctrl+Y undo and redo, and Ctrl+S saves. A sheet spans A1:Z100. Formulas support arithmetic, parentheses, cell references and SUM over a range. #DIV/0!, #REF! and #CYCLE! flag division by zero, invalid references and cycles.
+1. Open /Demo/sample-en.sheet in the root file manager. Enter =SUM(D2:D4) in E2 and press Enter. Expect 312. Drag to select cells. Ctrl+C copies calculated values, Ctrl+V pastes, Ctrl+Z / Ctrl+Y undo and redo, and Ctrl+S saves. A sheet spans A1:Z100. Formulas support arithmetic, parentheses, cell references and SUM over a range. #DIV/0!, #REF! and #CYCLE! flag division by zero, invalid references and cycles.
 
 2. Open Charts at level three. Choose the open workbook, range A1:D4, labels A and values D. Row one supplies the headers. Connect and project to outer. Change root cell B2 from 24 to 30. D2 goes from 144 to 180 and E2 becomes 348. Both views update before saving. Switch the projection to a line chart, or enter B,D for two series and reconnect.
 

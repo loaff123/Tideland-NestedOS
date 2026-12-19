@@ -8,6 +8,8 @@ Tideland is a desktop simulator with editable kernels, virtual files, a small re
 
 ## Try it in a desktop browser
 
+Open the preview in [English](https://loaff123.github.io/Tideland-NestedOS/?lang=en) or [简体中文](https://loaff123.github.io/Tideland-NestedOS/?lang=zh). The English example is `/Demo/sample-en.sheet`. Switching languages leaves open documents and cell values intact.
+
 - Double-click **Sheets** on the root desktop. Create two successive children. Open **Charts** on level three and connect to A1:D4 with A as labels and D as values. Project to **outer**. Change B2 from 24 to 37 in the root workbook. D2 and the first bar should both change from 144 to 222. Switch to a line chart through the projection.
 - Create level four. Open **Flight**, project to **outer**, maximize and press play for the 15-second recorded flight. For a landing, open **Rehearsal**, leave wind and heading at 0 and fault at −1, then click **Fly**.
 - Pause a desktop from its parent, select **Snapshot**, then open **Systems** in the parent. A fork runs independently. Restoring a chart keeps the cached values until you reconnect it to the current root workbook.

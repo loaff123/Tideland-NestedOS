@@ -6,7 +6,7 @@ import { mountHome } from './home.js'
 import { mountBrowser } from './browser.js'
 import * as manual from './guide.js'
 import { flightGuide } from './flight-guide.js'
-import { language } from './i18n.js'
+import { language, systemName, tr } from './i18n.js'
 import { flightGuideEN } from './flight-guide-en.js'
 const base = (p) => p.split('/').pop()
 const input = (a, v = '', n = 100, type = 'text', extra = '') =>
@@ -64,8 +64,8 @@ export function tree(s, m) {
   const snaps = Object.keys(s.files).filter((x) => x.endsWith('.snap'))
   return (
     bar(
-      '<b>' +
-        h(s.name) +
+      '<b translate="no">' +
+        h(systemName(s)) +
         '</b>　/　直属实例 ' +
         s.children.length +
         '<i></i>' +
@@ -77,7 +77,7 @@ export function tree(s, m) {
         (t) =>
           '<section><div class="tools">' +
           icon('systems') +
-          B('switch', h(t.name), target(t.id)) +
+          B('switch', h(t.name), target(t.id) + ' translate="no"') +
           '<i></i><span>' +
           h(t.error || (t.paused ? '暂停' : '运行中')) +
           '</span></div>' +
@@ -103,7 +103,7 @@ export function tree(s, m) {
     snaps
       .map((path) =>
         bar(
-          '<b>' +
+          '<b translate="no">' +
             h(base(path)) +
             '</b><i></i>' +
             B('restore', '恢复', fileAttr(path)) +
@@ -159,7 +159,9 @@ function files(s, w) {
       .join('') +
     '</nav><div class="listing scroll" ' +
     id('files-list') +
-    ' data-file-path="' +
+    ' aria-label="' +
+    h(w.path) +
+    '" data-file-path="' +
     h(w.path) +
     '">' +
     paths
@@ -173,13 +175,21 @@ function files(s, w) {
             '</span><small>' +
             (s.files[p] === null ? '文件夹' : ((s.files[p].length * 2) / 1024).toFixed(1) + ' KB') +
             '</small>',
-          fileAttr(p),
+          fileAttr(p) + ' aria-label="' + h(base(p)) + '"',
           d.selected.includes(p) ? 'on' : '',
         ),
       )
       .join('') +
     '</div></div>' +
-    foot(h(w.path) + '　·　' + paths.length + ' 项　　' + d.selected.length + ' 项已选')
+    foot(
+      '<span translate="no">' +
+        h(w.path) +
+        '</span>　·　' +
+        paths.length +
+        (language() === 'en' ? (paths.length === 1 ? ' item　　' : ' items　　') : ' 项　　') +
+        d.selected.length +
+        ' 项已选',
+    )
   )
 }
 function tasks(s, m) {
@@ -193,7 +203,7 @@ function tasks(s, m) {
       '<tr><td>' +
       p.id +
       '</td><td>' +
-      h(p.name) +
+      (p.path && p.name === base(p.path) ? '<span translate="no">' + h(p.name) + '</span>' : h(p.name)) +
       '<small>' +
       h(
         p.error ||
@@ -580,6 +590,7 @@ export function mount(el, w, s, m, api) {
         case 'editor': {
           if (!el.firstChild || el.filename !== w.path) {
             el.filename = w.path
+            el.editorLanguage = null
             el.innerHTML =
               bar(
                 input('editor-filename', d.filename, 250) +
@@ -590,12 +601,16 @@ export function mount(el, w, s, m, api) {
               ) +
               '<textarea spellcheck="false" ' +
               id('editor-text') +
-              ' aria-label="程序正文"></textarea>' +
-              foot('')
+              '></textarea>' +
+              '<div class="status" translate="no"></div>'
             el.querySelector('textarea').value = d.text
           }
+          if (el.editorLanguage !== language()) {
+            el.editorLanguage = language()
+            el.querySelector('textarea').setAttribute('aria-label', tr('程序正文'))
+          }
           el.querySelector('.status').textContent =
-            (d.dirty ? '● 未保存　' : '已同步　') + w.path + '　·　Tide VM'
+            tr(d.dirty ? '● 未保存　' : '已同步　') + w.path + '　·　Tide VM'
           break
         }
         case 'console': {
@@ -620,9 +635,7 @@ export function mount(el, w, s, m, api) {
                   (+p.picture.arg || 0) +
                   '" cy="50"/></svg>'
                 : '') +
-              foot(
-                'PID ' + p.id + '　' + h(p.error || p.state) + '　PC ' + p.pc + '　' + h(p.v.count ?? ''),
-              ),
+              foot('PID ' + p.id + '　' + h(p.error || p.state) + '　PC ' + p.pc + '　' + h(p.v.count ?? '')),
           )
           break
         }
@@ -632,7 +645,7 @@ export function mount(el, w, s, m, api) {
             '<div class="scroll prefs"><h2>个性化</h2><p>' +
               B('language-toggle', language() === 'zh' ? 'English' : '简体中文', 'translate="no"') +
               '</p><p>系统名称　' +
-              input('rename-system', s.name, 175) +
+              input('rename-system', systemName(s), 175) +
               '</p><h3>桌面背景</h3>' +
               ['海岬', '暮光', '极夜', '暖阳']
                 .map((t, i) =>
@@ -657,9 +670,7 @@ export function mount(el, w, s, m, api) {
                 .join('') +
               '<h3>界面缩放</h3>' +
               [0.85, 1, 1.1, 1.25]
-                .map((v) =>
-                  B('settings-scale', Math.round(v * 100) + '%', val(v), v === a.scale ? 'on' : ''),
-                )
+                .map((v) => B('settings-scale', Math.round(v * 100) + '%', val(v), v === a.scale ? 'on' : ''))
                 .join('') +
               '<p>' +
               B('quiet', '免打扰　' + (s.dnd ? '开' : '关')) +

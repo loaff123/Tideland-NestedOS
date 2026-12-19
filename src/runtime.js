@@ -5,6 +5,7 @@ import { snapshot, restore } from './snapshots.js'
 import { scene } from './scene.js'
 import { initial, advance, sensors } from './flight.js'
 import { sample, selection, tickHome } from './home.js'
+import { language, tr } from './i18n.js'
 export const scenePath = '/Demo/24.scene'
 export const book = '/Demo/sample.sheet'
 const englishSample = JSON.parse(sample)
@@ -20,7 +21,31 @@ Object.assign(englishSample.cells, {
 const assets = {
   ...guests,
   [scenePath]: JSON.stringify(scene, null, 1),
-  '/Documents/航站日志.txt': '潮汐桌面 · 24 号机\n从任务栏的「新建子系统」开始。',
+}
+const logZh = '/Documents/航站日志.txt'
+const logEn = '/Documents/Flight log.txt'
+const logs = {
+  [logZh]: '潮汐桌面 · 24 号机\n从任务栏的「新建子系统」开始。',
+  [logEn]: 'Tideland · Aircraft 24\nChoose New system on the taskbar to get started.',
+}
+function fixtures() {
+  const path = language() === 'en' ? logEn : logZh
+  return { ...assets, [path]: logs[path] }
+}
+// An edited or open log is a user document, even when it still has the original name.
+export function localizeSampleLog(s) {
+  const [from, to] = language() === 'en' ? [logZh, logEn] : [logEn, logZh]
+  if (s.files[from] !== logs[from] || Object.hasOwn(s.files, to)) return false
+  if (
+    s.windows.some(
+      (w) => w.path === from || w.path === to || (w.appId === 'files' && w.data.selected?.includes(from)),
+    )
+  )
+    return false
+  s.files[to] = logs[to]
+  delete s.files[from]
+  s.disk += size(to) + size(logs[to]) - size(from) - size(logs[from])
+  return true
 }
 export const check = (s, id) => s?.windows.find((w) => w.id === id)
 const sheets = (r) => r.windows.filter((w) => w.appId === 'spreadsheet')
@@ -65,17 +90,20 @@ const hash = (str) => {
 }
 export function runtime(ui = {}, saved = null) {
   const r = machine('outer', null, {
-    ...assets,
+    ...fixtures(),
     [book]: sample,
     '/Demo/sample-en.sheet': JSON.stringify(englishSample),
   })
   r.name = '潮汐桌面'
-  if (saved) Object.assign(r, saved, { disk: size(saved.files) })
+  if (saved) {
+    Object.assign(r, saved, { files: { ...saved.files }, disk: size(saved.files) })
+    localizeSampleLog(r)
+  }
   const sync = native(r, '桌面服务', null)
   const pending = [],
     subs = new Map()
   const m = engine(r, {
-    fixtures: () => assets,
+    fixtures,
     dirty: ui.dirty,
     notify: ui.notify,
     attach,
@@ -170,8 +198,7 @@ export function runtime(ui = {}, saved = null) {
   }
   function open(s, appId, path, extra = {}) {
     path =
-      path ??
-      ({ spreadsheet: book, files: '/Demo', editor: '/Demo/spin.td', player: scenePath }[appId] || '')
+      path ?? ({ spreadsheet: book, files: '/Demo', editor: '/Demo/spin.td', player: scenePath }[appId] || '')
     const existing = s.windows.find((w) => w.appId === appId && w.path === path)
     if (existing && !['player', 'charts', 'console', 'projection', 'editor'].includes(appId)) {
       focus(s, existing)
@@ -372,8 +399,7 @@ export function runtime(ui = {}, saved = null) {
       }
     }
     m.notify(s, '已保存 · ' + path)
-    for (const q of s.windows)
-      if (q.appId === 'files' && s.parentId) m.send(s, q.pid, { action: 'refresh' })
+    for (const q of s.windows) if (q.appId === 'files' && s.parentId) m.send(s, q.pid, { action: 'refresh' })
   }
   function cost(s, p, a) {
     const d = check(s, p?.wid)?.data
@@ -685,7 +711,7 @@ export function runtime(ui = {}, saved = null) {
       case 'record':
         save(
           s,
-          '/Documents/飞行-' + s.steps + '.scene',
+          '/Documents/' + tr('飞行') + '-' + s.steps + '.scene',
           JSON.stringify({ ...d.scene, events: d.events }),
           w,
         )

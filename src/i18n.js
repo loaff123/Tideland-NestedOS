@@ -6,6 +6,19 @@ const en = {
   ...homeEN,
   ...flightEN,
   潮汐桌面: 'Tideland',
+  '本机保存失败 · 数据目录或磁盘空间不足':
+    'Could not save locally. Check the data folder and available disk space.',
+  应用不在当前系统: 'This app is not available on this desktop',
+  '实例标识已使用，请分叉': 'This system ID is in use. Choose Fork to create a copy.',
+  '后代标识已使用，请分叉': 'A descendant ID is in use. Choose Fork to create a copy.',
+  无效实例标识: 'Invalid system ID',
+  无效内核操作: 'Invalid kernel operation',
+  系统调用未返回: 'System call did not return',
+  程序正文: 'Program source',
+  新目录: 'New folder',
+  '新文件.td': 'New file.td',
+  未命名: 'Untitled',
+  飞行: 'Flight',
   文件管理器: 'Files',
   电子表格: 'Sheets',
   浏览器: 'Browser',
@@ -233,6 +246,7 @@ const keys = Object.keys(en)
 const pattern = new RegExp(keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu')
 export function tr(t) {
   if (locale !== 'en' || typeof t !== 'string' || !/[\u3400-\u9fff]/.test(t)) return t
+  if (t.startsWith('输出 · ')) return 'Output · ' + t.slice('输出 · '.length)
   const k = t.trim()
   if (Object.hasOwn(en, k)) return t.replace(k, en[k])
   return t
@@ -240,17 +254,27 @@ export function tr(t) {
     .replace(/([余项步秒])/g, (c) => en[c])
     .replaceAll('　', ' ')
 }
+// Paths belong to the virtual disk. Only the message before a path is UI text.
+export function notificationText(text) {
+  const pathAt = text.indexOf(' /')
+  return pathAt < 0 ? tr(text) : tr(text.slice(0, pathAt)) + text.slice(pathAt)
+}
+export function systemName(s) {
+  return !s.parentId && !s.settings.customName && s.name === '潮汐桌面' ? tr(s.name) : s.name
+}
 // Keep user text, formulas, filenames, code and clipboard data in their original
 // language. The weak map retains the source labels when the locale changes.
 const original = new WeakMap()
 const skip =
-  '[translate=no],textarea,pre,article,.hm-grid,.graph,.legend,.listing button span,webview,.tb-caption,.hm-clipboard button'
+  '[translate=no],textarea,pre,article,.hm-grid,.graph svg,.legend,.listing button span,webview,.tb-caption,.hm-clipboard button,' +
+  '[data-testid="player-open"] option,[data-testid="chart-source"] option:not([value=""])'
 function apply(n) {
   const text = n.nodeType === 3,
     el = text ? n.parentElement : n
   if (!el || el.nodeType !== 1 || el.closest(skip)) return
   const entries = original.get(n) || {}
   for (const key of text ? ['text'] : ['aria-label', 'title', 'placeholder']) {
+    if (key === 'aria-label' && ['files-list', 'files-item'].includes(el.dataset.testid)) continue
     const value = text ? n.data : n.getAttribute(key)
     if (value === null) continue
     const before = entries[key]
@@ -277,7 +301,9 @@ function subtree(n) {
 }
 export function setLanguage(code) {
   locale = code === 'en' ? 'en' : 'zh'
+  if (typeof document === 'undefined') return
   document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN'
+  document.title = locale === 'en' ? 'Tideland · Nested Desktop' : 'Tideland · 潮汐桌面'
   subtree(document.body)
 }
 export function watch() {

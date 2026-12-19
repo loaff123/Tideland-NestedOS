@@ -1,4 +1,4 @@
-import { language, tr } from './i18n.js'
+import { language, notificationText, tr } from './i18n.js'
 import { ROWS, COLS, column, address, coordinate, rect, extract, calculate, errors } from './formula.js'
 
 const FORMAT = 'tideland.sheet/1'
@@ -882,9 +882,7 @@ function widgets(panel, w, s, api) {
             const row = document.createElement('article')
             const label = document.createElement('strong'),
               time = document.createElement('small')
-            const pathAt = note.text.indexOf(' /')
-            label.textContent =
-              pathAt < 0 ? tr(note.text) : tr(note.text.slice(0, pathAt)) + note.text.slice(pathAt)
+            label.textContent = notificationText(note.text)
             time.textContent = asTime(note.time).toLocaleTimeString('zh-CN', { hour12: false })
             row.append(label, time)
             list.append(row)
