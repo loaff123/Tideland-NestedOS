@@ -1,10 +1,8 @@
 # Credits and licences
 
-Tideland is an independent implementation of the nested operating systems task in [Wendystar0628/AI-All-Round-Bench](https://github.com/Wendystar0628/AI-All-Round-Bench/tree/4731f58f5000a560d8c518aa84dc560a389ec08b). The prescribed automation names and sample data follow that task. Its reference images, submissions and judging materials are excluded.
-
 The original desktop artwork, model, scene data, simulated computer and application sources are covered by the [project licence](LICENSE). The Windows build uses system fonts. The files in [vendor](vendor) are the unmodified Three.js 0.180.0 ES modules with their [MIT licence](vendor/THREE-LICENSE.txt). Electron 45.2.1 and Playwright Core 1.56.1 are installed separately through the lockfile and retain their own licences. Chromium and third-party notices accompany the Electron distribution.
 
-## Benchmark licence
+## Sample data and automation identifiers
 
 MIT License
 

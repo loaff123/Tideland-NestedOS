@@ -38,7 +38,7 @@ npm.cmd start -- --data-dir "$env:TEMP\tideland-$([guid]::NewGuid())" --width 16
 
 [Guest files](src/guests.js) and [kernel and compiler sources](src/programs.js) run on the [VM](src/vm.js) through a [shared scheduler](src/machine.js). Edit a child kernel in its parent and restart just that child. The [guide](docs/Guide.md) includes the A/B experiment, new system calls, compiler bootstrap and message examples. The [tests](tests) exercise 60-step scheduling comparisons, four-level state recovery and timed flight interventions.
 
-This is a software model. It uses logical instruction costs and estimated quotas. Host services handle control layout, DOM event targeting, parts of file and window operations, and the numerical solver. The guest programs determine scheduling, system call policy, message-driven application behaviour, flight timing and flight controls. The implementation does not virtualize every host operation. See the [verification report](验收记录.md) and [credits](NOTICE.md).
+This is a software model. It uses logical instruction costs and estimated quotas. Host services handle control layout, DOM event targeting, parts of file and window operations, and the numerical solver. The guest programs determine scheduling, system call policy, message-driven application behaviour, flight timing and flight controls. The implementation does not virtualize every host operation. See the [verification report](验收记录.md).
 
 ## 简体中文
 
