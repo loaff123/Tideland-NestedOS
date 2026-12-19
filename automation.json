@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "launch": {
+    "command": "npm",
+    "args": [
+      "start",
+      "--",
+      "--data-dir",
+      "{dataDir}",
+      "--width",
+      "{width}",
+      "--height",
+      "{height}",
+      "--remote-debugging-port={port}"
+    ],
+    "cwd": "."
+  },
+  "mainWindow": {
+    "title": "Tideland · 潮汐桌面",
+    "url": "tideland://desktop/index.html"
+  },
+  "connection": {
+    "protocol": "CDP",
+    "endpoint": "http://127.0.0.1:{port}",
+    "context": "Main window, window.bench.version = 1. Await ready(), inspect(), reset(). Web content is an isolated Electron webview target. Times are in seconds."
+  },
+  "fixtures": {
+    "outer": {
+      "workbook": "/Demo/sample.sheet",
+      "workbookEN": "/Demo/sample-en.sheet",
+      "chartRange": "A1:D4",
+      "helicopter": "/Demo/24.scene",
+      "documents": "/Documents",
+      "kernel": "/System/{childId}.kernel",
+      "compiler": "/System/compiler.td",
+      "controller": "/System/control.td"
+    },
+    "inner": {
+      "helicopter": "/Demo/24.scene",
+      "documents": "/Documents",
+      "kernel": "/System/{childId}.kernel",
+      "kernelLocation": "parent",
+      "compiler": "/System/compiler.td",
+      "controller": "/System/control.td",
+      "windowManager": "/System/window.td",
+      "snapshots": "/Snapshots",
+      "programs": [
+        "/Demo/spin.td",
+        "/Demo/send.td",
+        "/Demo/receive.td",
+        "/Demo/sum.td",
+        "/Demo/draw.td",
+        "/Demo/scene.td"
+      ]
+    }
+  },
+  "selectors": {
+    "locale": "language-toggle",
+    "scope": "[data-system-id][data-testid]",
+    "system": "os-desktop",
+    "instance": "data-target-system-id",
+    "window": "app-window",
+    "app": "data-app-id",
+    "path": "data-file-path"
+  }
+}
